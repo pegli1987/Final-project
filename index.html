@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Lifestyle Dashboard</title>
+
+    <!-- Load D3 library -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 25px;
+            background: #f5f7fa;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b53;
+        }
+
+        .filter-area {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .filter-area select {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            margin-left: 8px;
+        }
+
+        #status {
+            text-align: center;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            min-width: 0;
+            text-align: center;
+            transition: box-shadow 0.2s;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+
+        .chart-card h2 {
+            font-size: 18px;
+            color: #243b53;
+            margin-bottom: 15px;
+        }
+
+        .chart-card svg {
+            display: block;
+            width: 100%;
+            max-width: 700px;
+            height: auto;
+            margin: 0 auto;
+        }
+
+        .chart-wide {
+            grid-column: 1 / -1;
+            width: 85%;
+            justify-self: center;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .summary-card:hover{
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .summary-card h3 {
+            color: #486581;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card p {
+            color: #3182a0;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 900px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .findings {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .findings h2 {
+            color: #243b53;
+        }
+
+        .findings h3 {
+            color: #3182a0;
+            font-size: 17px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wide {
+                width: auto;
+            }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #627d98;
+            font-size: 16px;
+            margin-top: -10px;
+            margin-bottom: 25px;
+        }
+
+        .chart-description {
+            color: #627d98;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: -8px;
+            margin-bottom: 15px;
+        }
+
+        .intro {
+            max-width: 850px;
+            margin: 0 auto 25px;
+            text-align: center;
+            color: #486581;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Student Lifestyle Dashboard</h1>
+    <p class="subtitle">
+        Exploring the relationships between social media,
+        sleep, physical activity, and student mental health.
+    </p>
+
+    <p class="intro">
+        This interactive dashboard explores how students' social media
+        habits relate to sleep, physical activity, and mental health.
+        Users can filter the data by gender and explore different patterns.
+    </p>
+
+    <!-- Gender Filter -->
+    <div class="filter-area">
+        <label for="genderFilter">Filter by Gender:</label>
+        <select id="genderFilter">
+            <option value="All">All Students</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+    </div>
+
+    <p id="status">Loading data...</p>
+    <!-- Dashboard Summary Cards -->
+    <div class="summary">
+
+    <div class="summary-card">
+        <h3>Total Students</h3>
+        <p id="totalStudents">0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Avg. Social Media Hours</h3>
+        <p id="avgSocial">0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Avg. Sleep Hours</h3>
+        <p id="avgSleep">0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Avg. Mental Health Score</h3>
+        <p id="avgMental">0</p>
+    </div>
+
+</div>
+
+    <!-- Shared Tooltip -->
+    <div id="tooltip"
+         style="position: fixed;
+                background: white;
+                border: 1px solid gray;
+                padding: 10px;
+                border-radius: 5px;
+                display: none;
+                pointer-events: none;
+                font-size: 14px;
+                z-index: 1000;">
+    </div>
+
+    <!-- Three Charts -->
+    <div class="dashboard">
+
+        <div class="chart-card">
+            <h2>Social Media vs. Sleep</h2>
+            <p class="chart-description">
+                This chart shows the relationship between daily social media use and sleep hours.
+            </p>
+            <div id="chart1"></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Social Media vs. Mental Health</h2>
+            <p class="chart-description">
+                This chart explores how daily social media use to mental health scores.
+            </p>
+            <div id="chart2"></div>
+        </div>
+
+        <div class="chart-card chart-wide">
+            <h2>Physical Activity vs. Mental Health</h2>
+            <p class="chart-description">
+                This chart compares average mental health scores across physical activity groups.
+            </p>
+            <div id="chart3"></div>
+        </div>
+
+    </div>
+
+    <!-- Key Findings: outside the dashboard -->
+    <section class="findings">
+        <h2>Key Findings</h2>
+
+        <h3>1. Social Media and Sleep</h3>
+        <p>
+            Students who spend more time on social media generally show
+            a tendency toward fewer hours of sleep.
+        </p>
+
+        <h3>2. Social Media and Mental Health</h3>
+        <p>
+            Higher social media usage appears to be associated with
+            lower mental health scores.
+        </p>
+
+        <h3>3. Physical Activity and Mental Health</h3>
+        <p>
+            Students with more physical activity have slightly higher
+            average mental health scores.
+        </p>
+
+        <p>
+            <strong>Note:</strong> These charts show associations,
+            not cause-and-effect relationships.
+        </p>
+
+            <!-- Data Source and Methodology -->
+        <section class="findings">
+            <h2>Data Source and Methodology</h2>
+
+            <p>
+                This project uses the AI Social Media Student Dataset,
+                which contains 16,000 student records.
+            </p>
+
+            <p>
+                D3.js was used to load and visualize the CSV data.
+                The dashboard includes scatterplots and a bar chart
+                to explore relationships among social media use,
+                sleep, physical activity, and mental health.
+            </p>
+
+            <p>
+                The Gender filter allows users to explore the data
+                for different gender groups. The summary cards
+                update based on the selected filter.
+            </p>
+    </section>
+
+    <script>
+        // Load the CSV file
+        d3.csv("AI_SocialMedia_Student_Dataset.csv")
+            .then(function(data) {
+
+                // Convert text values into numbers
+                data.forEach(function(d) {
+                    d.Daily_Social_Media_Hours =
+                        +d.Daily_Social_Media_Hours;
+                    d.Sleep_Hours = +d.Sleep_Hours;
+                    d.Mental_Health_Score = +d.Mental_Health_Score;
+                    d.Physical_Activity_Hours = +d.Physical_Activity_Hours;
+                });
+
+                // Check the Gender values in the CSV
+                console.log(
+                    "Gender values in CSV:",
+                    [...new Set(data.map(d => d.Gender))]
+                );
+
+                // Set chart dimensions
+                const width = 700;
+                const height = 450;
+                const margin = {
+                    top: 40,
+                    right: 40,
+                    bottom: 70,
+                    left: 70
+                };
+
+                // Draw or redraw all three charts using the selected data
+                function renderCharts(chartData) {
+
+                    // Clear old charts before drawing new ones
+                    d3.select("#chart1").html("");
+                    d3.select("#chart2").html("");
+                    d3.select("#chart3").html("");
+
+                    // Hide tooltip when the charts are redrawn
+                    d3.select("#tooltip").style("display", "none");
+
+                    // Calculate Dashboard Summary
+                    const totalStudents = chartData.length;
+
+                    const avgSocial = d3.mean(
+                        chartData,
+                        d => d.Daily_Social_Media_Hours
+                    );
+
+                    const avgSleep = d3.mean(
+                        chartData,
+                        d => d.Sleep_Hours
+                    );
+
+                    const avgMental = d3.mean(
+                        chartData,
+                        d => d.Mental_Health_Score
+                    );
+
+                    // Display the results in the four cards
+                    d3.select("#totalStudents")
+                        .text(totalStudents.toLocaleString());
+
+                    d3.select("#avgSocial")
+                        .text(avgSocial !== undefined ? avgSocial.toFixed(2) : "N/A");
+
+                    d3.select("#avgSleep")
+                        .text(avgSleep !== undefined ? avgSleep.toFixed(2) : "N/A");
+
+                    d3.select("#avgMental")
+                        .text(avgMental !== undefined ? avgMental.toFixed(2) : "N/A");
+
+                    // -----------------------------
+                    // Chart 1: Social Media vs Sleep
+                    // -----------------------------
+                    const svg = d3.select("#chart1")
+                        .append("svg")
+                        .attr("width", width)
+                        .attr("height", height)
+                        .attr("viewBox", `0 0 ${width} ${height}`)
+                        .attr("preserveAspectRatio", "xMidYMid meet");
+
+                    const xScale = d3.scaleLinear()
+                        .domain([
+                            0,
+                            d3.max(chartData, d => d.Daily_Social_Media_Hours) || 1
+                        ])
+                        .nice()
+                        .range([margin.left, width - margin.right]);
+
+                    const yScale = d3.scaleLinear()
+                        .domain([
+                            0,
+                            d3.max(chartData, d => d.Sleep_Hours) || 1
+                        ])
+                        .nice()
+                        .range([height - margin.bottom, margin.top]);
+
+                    // Draw X axis
+                    svg.append("g")
+                        .attr("transform",
+                            `translate(0, ${height - margin.bottom})`)
+                        .call(d3.axisBottom(xScale));
+
+                    // Draw Y axis
+                    svg.append("g")
+                        .attr("transform", `translate(${margin.left}, 0)`)
+                        .call(d3.axisLeft(yScale));
+
+                    // Draw student dots
+                    svg.selectAll("circle")
+                        .data(chartData)
+                        .enter()
+                        .append("circle")
+                        .attr("cx", d => xScale(d.Daily_Social_Media_Hours))
+                        .attr("cy", d => yScale(d.Sleep_Hours))
+                        .attr("r", 2.5)
+                        .attr("fill", "steelblue")
+                        .attr("opacity", 0.25)
+                        .on("mouseover", function(event, d) {
+                            d3.select("#tooltip")
+                                .style("display", "block")
+                                .html(
+                                    "Social Media Hours: " +
+                                    d.Daily_Social_Media_Hours.toFixed(2) +
+                                    "<br>Sleep Hours: " +
+                                    d.Sleep_Hours.toFixed(2)
+                                );
+                        })
+                        .on("mousemove", function(event) {
+                            d3.select("#tooltip")
+                                .style("left", (event.clientX + 15) + "px")
+                                .style("top", (event.clientY + 15) + "px");
+                        })
+                        .on("mouseout", function() {
+                            d3.select("#tooltip")
+                                .style("display", "none");
+                        });
+
+                    // X axis label
+                    svg.append("text")
+                        .attr("x", width / 2)
+                        .attr("y", height - 15)
+                        .attr("text-anchor", "middle")
+                        .text("Daily Social Media Hours");
+
+                    // Y axis label
+                    svg.append("text")
+                        .attr("transform", "rotate(-90)")
+                        .attr("x", -height / 2)
+                        .attr("y", 20)
+                        .attr("text-anchor", "middle")
+                        .text("Sleep Hours");
+
+
+                    // -----------------------------
+                    // Chart 2: Social Media vs Mental Health
+                    // -----------------------------
+                    const svg2 = d3.select("#chart2")
+                        .append("svg")
+                        .attr("width", width)
+                        .attr("height", height)
+                        .attr("viewBox", `0 0 ${width} ${height}`)
+                        .attr("preserveAspectRatio", "xMidYMid meet");
+
+                    const xScale2 = d3.scaleLinear()
+                        .domain([
+                            0,
+                            d3.max(chartData, d => d.Daily_Social_Media_Hours) || 1
+                        ])
+                        .nice()
+                        .range([margin.left, width - margin.right]);
+
+                    const yScale2 = d3.scaleLinear()
+                        .domain([
+                            0,
+                            d3.max(chartData, d => d.Mental_Health_Score) || 1
+                        ])
+                        .nice()
+                        .range([height - margin.bottom, margin.top]);
+
+                    // Draw X axis
+                    svg2.append("g")
+                        .attr("transform",
+                            `translate(0, ${height - margin.bottom})`)
+                        .call(d3.axisBottom(xScale2));
+
+                    // Draw Y axis
+                    svg2.append("g")
+                        .attr("transform", `translate(${margin.left}, 0)`)
+                        .call(d3.axisLeft(yScale2));
+
+                    // Draw student dots
+                    svg2.selectAll("circle")
+                        .data(chartData)
+                        .enter()
+                        .append("circle")
+                        .attr("cx", d => xScale2(d.Daily_Social_Media_Hours))
+                        .attr("cy", d => yScale2(d.Mental_Health_Score))
+                        .attr("r", 2.5)
+                        .attr("fill", "darkorange")
+                        .attr("opacity", 0.3)
+                        .on("mouseover", function(event, d) {
+                            d3.select("#tooltip")
+                                .style("display", "block")
+                                .html(
+                                    "Social Media Hours: " +
+                                    d.Daily_Social_Media_Hours.toFixed(2) +
+                                    "<br>Mental Health Score: " +
+                                    d.Mental_Health_Score.toFixed(2)
+                                );
+                        })
+                        .on("mousemove", function(event) {
+                            d3.select("#tooltip")
+                                .style("left", (event.clientX + 15) + "px")
+                                .style("top", (event.clientY + 15) + "px");
+                        })
+                        .on("mouseout", function() {
+                            d3.select("#tooltip")
+                                .style("display", "none");
+                        });
+
+                    // X axis label
+                    svg2.append("text")
+                        .attr("x", width / 2)
+                        .attr("y", height - 15)
+                        .attr("text-anchor", "middle")
+                        .text("Daily Social Media Hours");
+
+                    // Y axis label
+                    svg2.append("text")
+                        .attr("transform", "rotate(-90)")
+                        .attr("x", -height / 2)
+                        .attr("y", 20)
+                        .attr("text-anchor", "middle")
+                        .text("Mental Health Score");
+
+
+                    // -----------------------------
+                    // Chart 3: Physical Activity vs Mental Health
+                    // -----------------------------
+
+                    // Group students by physical activity hours
+                    const activityGroups = d3.rollups(
+                        chartData,
+                        v => d3.mean(v, d => d.Mental_Health_Score),
+                        d => {
+                            if (d.Physical_Activity_Hours < 1) return "0-1 hours";
+                            if (d.Physical_Activity_Hours < 2) return "1-2 hours";
+                            if (d.Physical_Activity_Hours < 3) return "2-3 hours";
+                            return "3+ hours";
+                        }
+                    );
+
+                    // Sort groups in the correct order
+                    const order = [
+                        "0-1 hours",
+                        "1-2 hours",
+                        "2-3 hours",
+                        "3+ hours"
+                    ];
+
+                    activityGroups.sort(
+                        (a, b) => order.indexOf(a[0]) - order.indexOf(b[0])
+                    );
+
+                    const svg3 = d3.select("#chart3")
+                        .append("svg")
+                        .attr("width", width)
+                        .attr("height", height)
+                        .attr("viewBox", `0 0 ${width} ${height}`)
+                        .attr("preserveAspectRatio", "xMidYMid meet");
+
+                    const xScale3 = d3.scaleBand()
+                        .domain(activityGroups.map(d => d[0]))
+                        .range([margin.left, width - margin.right])
+                        .padding(0.2);
+
+                    const yScale3 = d3.scaleLinear()
+                        .domain([
+                            0,
+                            d3.max(activityGroups, d => d[1]) || 1
+                        ])
+                        .nice()
+                        .range([height - margin.bottom, margin.top]);
+
+                    // Draw X axis
+                    svg3.append("g")
+                        .attr("transform",
+                            `translate(0, ${height - margin.bottom})`)
+                        .call(d3.axisBottom(xScale3));
+
+                    // Draw Y axis
+                    svg3.append("g")
+                        .attr("transform", `translate(${margin.left}, 0)`)
+                        .call(d3.axisLeft(yScale3));
+
+                    // Draw bars
+                    svg3.selectAll("rect")
+                        .data(activityGroups)
+                        .enter()
+                        .append("rect")
+                        .attr("x", d => xScale3(d[0]))
+                        .attr("y", d => yScale3(d[1]))
+                        .attr("width", xScale3.bandwidth())
+                        .attr("height",
+                            d => height - margin.bottom - yScale3(d[1]))
+                        .attr("fill", "seagreen")
+                        .on("mouseover", function(event, d) {
+                            d3.select("#tooltip")
+                                .style("display", "block")
+                                .html(
+                                    "Physical Activity: " + d[0] +
+                                    "<br>Average Mental Health Score: " +
+                                    d[1].toFixed(2)
+                                );
+                        })
+                        .on("mousemove", function(event) {
+                            d3.select("#tooltip")
+                                .style("left", (event.clientX + 15) + "px")
+                                .style("top", (event.clientY + 15) + "px");
+                        })
+                        .on("mouseout", function() {
+                            d3.select("#tooltip")
+                                .style("display", "none");
+                        });
+
+                    // X axis label
+                    svg3.append("text")
+                        .attr("x", width / 2)
+                        .attr("y", height - 15)
+                        .attr("text-anchor", "middle")
+                        .text("Physical Activity Hours");
+
+                    // Y axis label
+                    svg3.append("text")
+                        .attr("transform", "rotate(-90)")
+                        .attr("x", -height / 2)
+                        .attr("y", 20)
+                        .attr("text-anchor", "middle")
+                        .text("Average Mental Health Score");
+                }
+
+                // Draw all charts when the page first loads
+                renderCharts(data);
+
+                // Update all charts when the Gender filter changes
+                d3.select("#genderFilter").on("change", function() {
+                    const selectedGender = this.value;
+
+                    let filteredData;
+
+                    if (selectedGender === "All") {
+                        filteredData = data;
+                    } else {
+                        filteredData = data.filter(function(d) {
+                            return d.Gender &&
+                                d.Gender.trim().toLowerCase() ===
+                                selectedGender.toLowerCase();
+                        });
+                    }
+
+                    // Update the number of records shown
+                    d3.select("#status")
+                        .text("Showing " + filteredData.length +
+                              " of " + data.length + " student records.");
+
+                    // Redraw all three charts
+                    renderCharts(filteredData);
+                });
+
+                // Initial status message
+                d3.select("#status")
+                    .text("Showing all " + data.length + " student records.");
+
+                console.log("All three charts created successfully!");
+            })
+            .catch(function(error) {
+                d3.select("#status")
+                    .text("Error loading data: " + error);
+                console.error(error);
+            });
+    </script>
+
+</body>
+</html>
