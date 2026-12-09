@@ -1,0 +1,162 @@
+<html>
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1252">
+<meta name=Generator content="Microsoft Word 15 (filtered)">
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:DengXian;
+	panose-1:2 1 6 0 3 1 1 1 1 1;}
+@font-face
+	{font-family:Aptos;
+	panose-1:2 11 0 4 2 2 2 2 2 4;}
+@font-face
+	{font-family:"\@DengXian";
+	panose-1:2 1 6 0 3 1 1 1 1 1;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:8.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:12.0pt;
+	font-family:"Aptos",sans-serif;}
+.MsoChpDefault
+	{font-size:12.0pt;
+	font-family:"Aptos",sans-serif;}
+.MsoPapDefault
+	{margin-bottom:8.0pt;
+	line-height:115%;}
+@page WordSection1
+	{size:8.5in 11.0in;
+	margin:1.0in 1.0in 1.0in 1.0in;}
+div.WordSection1
+	{page:WordSection1;}
+-->
+</style>
+
+</head>
+
+<body lang=EN-US style='word-wrap:break-word'>
+
+<div class=WordSection1>
+
+<p class=MsoNormal align=center style='text-align:center'><b>Documentation</b></p>
+
+<p class=MsoNormal align=center style='text-align:center'><b>NEWM-N328 Final
+Project</b></p>
+
+<p class=MsoNormal align=center style='text-align:center'><b>Pandeng Li</b></p>
+
+<p class=MsoNormal><b>Introduction </b></p>
+
+<p class=MsoNormal>Nowadays, social media has become an essential part of our
+daily lives. Many people spend hours every day scrolling through different
+social media platforms, sometimes without even realizing how much time they are
+spending online. It almost feels like digital opium, taking up a large part of
+our attention and daily routines.</p>
+
+<p class=MsoNormal>I started thinking about this topic after an unexpected
+experience at home. One day, our internet suddenly stopped working, and I found
+myself with nothing to do. I felt bored and did not even know how to spend my
+free time without the internet. That experience made me realize how much the
+internet and social media had become part of my everyday life.</p>
+
+<p class=MsoNormal>This made me curious about whether excessive social media
+use might also affect other aspects of our lives, especially sleep and mental
+health. To explore this question, I chose the AI Social Media Student Dataset
+from Kaggle, which contains 16,000 student records. I created an interactive
+dashboard to explore the relationships among daily social media use, sleep
+hours, physical activity, and mental health scores. Users can select a gender
+group and compare the charts and summary statistics for different groups. My
+goal is to help viewers better understand these patterns, rather than prove
+that social media use directly causes changes in sleep or mental health.</p>
+
+<p class=MsoNormal><b>Design Process</b></p>
+
+<p class=MsoNormal>I began by identifying questions that could be explored with
+the dataset: How is daily social media use related to sleep? How is it related
+to mental health scores? Do average mental health scores differ across physical
+activity groups? These questions guided the choice of charts and the
+organization of the dashboard. The design concept was to place the dashboard
+title and gender filter at the top, show key summary numbers next, and then
+present the charts. I used two scatterplots for relationships between numerical
+variables and a bar chart to compare average mental health scores across
+physical activity groups. A Key Findings section follows the charts to
+summarize the patterns.</p>
+
+<p class=MsoNormal>Original sketch:</p>
+
+<p class=MsoNormal><img width=1151 height=502 id="Picture 2"
+src="documentation_files/image001.jpg"></p>
+
+<p class=MsoNormal><b>Rationale for Design Choices</b></p>
+
+<p class=MsoNormal>Scatterplots were chosen for Social Media vs. Sleep and
+Social Media vs. Mental Health because both charts compare two numerical
+variables. Each point represents a student record, making it possible to see
+the spread and overall pattern of the data.</p>
+
+<p class=MsoNormal>The bar chart compares average mental health scores across
+four physical activity groups. Grouping activity hours makes the averages
+easier to compare than showing every individual record in this chart.</p>
+
+<p class=MsoNormal>Blue is used for Social Media vs. Sleep, orange for Social
+Media vs. Mental Health, and green for Physical Activity vs. Mental Health.
+Using distinct colors helps viewers tell the charts apart.</p>
+
+<p class=MsoNormal>The four summary cards appear near the top so viewers can
+see the number of records and the average values before examining the detailed
+charts. The two scatterplots are placed </p>
+
+<p class=MsoNormal>The gender filter allows viewers to select all students,
+male students, or female students. The charts and summary cards update for the
+selected group, supporting interactive comparison.</p>
+
+<p class=MsoNormal>The written findings appear below the charts so viewers can
+read a short interpretation after exploring the visual evidence. A note reminds
+readers that associations do not establish cause and effect.</p>
+
+<p class=MsoNormal>Discovery</p>
+
+<p class=MsoNormal>The dashboard provides visual evidence for exploring three
+questions. The patterns below describe associations in this dataset; they
+should not be interpreted as proof of cause and effect.</p>
+
+<p class=MsoNormal><b>Finding 1: Social Media and Sleep</b></p>
+
+<p class=MsoNormal>The scatterplot shows a broad spread of sleep hours across
+social media use. The points suggest a general downward tendency: students with
+higher daily social media hours often appear at somewhat lower sleep-hour
+values. There is still substantial variation among individual students.</p>
+
+<p class=MsoNormal><b>Finding 2: Social Media and Mental Health</b></p>
+
+<p class=MsoNormal>The second scatterplot shows a broad distribution of mental
+health scores. It suggests a general downward association as daily social media
+hours increase, although the points are widely spread and the relationship is
+not perfect.</p>
+
+<p class=MsoNormal><b>Finding 3: Physical Activity and Mental Health</b></p>
+
+<p class=MsoNormal>The bar chart compares average mental health scores across
+the activity groups shown on the x-axis. In the displayed dashboard, the
+average bars rise slightly across the four groups, suggesting somewhat higher
+average scores in the groups with more physical activity.</p>
+
+<p class=MsoNormal><img width=1097 height=640 id="Picture 5"
+src="documentation_files/image002.jpg"></p>
+
+<p class=MsoNormal>&nbsp;</p>
+
+</div>
+
+</body>
+
+</html>
